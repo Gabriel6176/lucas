@@ -1,0 +1,46 @@
+import { ComboBox, LineEdit, ListView, VerticalBox, HorizontalBox } from "std-widgets.slint";
+
+export struct InsumoRow { id: string, codigo: string, descripcion: string, precio: string, unidad: string, formula: string, color: string, tipo: string, color-index: int, tipo-index: int }
+
+export component InsumosWindow inherits Window {
+    title: "Catalogo de insumos";
+    preferred-width: 1600px;
+    preferred-height: 1000px;
+    in-out property <[InsumoRow]> insumos;
+    in-out property <[string]> colors;
+    in-out property <[string]> tipos;
+    in-out property <string> search: "";
+    in-out property <string> selected-id: "";
+    in-out property <string> codigo: "";
+    in-out property <string> descripcion: "";
+    in-out property <string> precio: "0";
+    in-out property <string> unidad: "metro";
+    in-out property <string> formula: "0";
+    in-out property <int> color-index: 0;
+    in-out property <int> tipo-index: 0;
+    property <color> text-color: #111827;
+    property <color> background-color: #f4f6f8;
+    property <color> panel-color: #ffffff;
+    property <color> header-color: #e5e7eb;
+    property <color> row-color: #f8fafc;
+    callback refresh(string); callback save(string, string, string, string, string, string, int, int); callback delete(string); callback close-requested(); callback back-dashboard();
+    background: root.background-color;
+
+    VerticalBox { padding: 20px; spacing: 12px;
+        HorizontalBox { height: 52px;
+            Text { text: "Insumos"; color: root.text-color; font-size: 30px; font-weight: 700; horizontal-stretch: 1; vertical-alignment: center; }
+            Rectangle { width: 190px; height: 42px; background: root.header-color; Text { text: "Volver al dashboard"; color: root.text-color; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.back-dashboard(); } } }
+        }
+        HorizontalBox { height: 40px; spacing: 8px;
+            LineEdit { text: root.search; placeholder-text: "Buscar por codigo, descripcion o formula"; edited(text) => { root.search = text; root.refresh(text); } }
+            Rectangle { width: 130px; height: 38px; background: #1677ff; Text { text: "+ Nuevo"; color: #ffffff; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.selected-id = ""; root.codigo = ""; root.descripcion = ""; root.precio = "0"; root.unidad = "metro"; root.formula = "0"; root.color-index = 0; root.tipo-index = 0; } } }
+        }
+        HorizontalBox { vertical-stretch: 1; spacing: 14px;
+            Rectangle { horizontal-stretch: 2; background: root.panel-color; VerticalBox { padding: 10px; spacing: 6px;
+                Rectangle { height: 38px; background: root.header-color; HorizontalBox { padding: 6px; Text { text: "Codigo"; color: root.text-color; width: 130px; font-weight: 700; } Text { text: "Descripcion"; color: root.text-color; horizontal-stretch: 1; font-weight: 700; } Text { text: "Precio"; color: root.text-color; width: 90px; font-weight: 700; } Text { text: "Tipo"; color: root.text-color; width: 110px; font-weight: 700; } } }
+                ListView { vertical-stretch: 1; for item in insumos: Rectangle { height: 42px; background: item.id == root.selected-id ? #dbeafe : root.row-color; HorizontalBox { padding: 6px; Text { text: item.codigo; color: root.text-color; width: 130px; } Text { text: item.descripcion; color: root.text-color; horizontal-stretch: 1; } Text { text: "$" + item.precio; color: root.text-color; width: 90px; horizontal-alignment: right; } Text { text: item.tipo; color: root.text-color; width: 110px; } TouchArea { clicked => { root.selected-id = item.id; root.codigo = item.codigo; root.descripcion = item.descripcion; root.precio = item.precio; root.unidad = item.unidad; root.formula = item.formula; root.color-index = item.color-index; root.tipo-index = item.tipo-index; } } } } }
+            } }
+            Rectangle { width: 390px; background: root.panel-color; VerticalBox { padding: 16px; spacing: 8px; Text { text: selected-id == "" ? "Nuevo insumo" : "Editar insumo #" + selected-id; color: root.text-color; font-size: 20px; font-weight: 700; } Text { text: "Codigo"; color: root.text-color; } LineEdit { text: root.codigo; edited(text) => { root.codigo = text; } } Text { text: "Descripcion"; color: root.text-color; } LineEdit { text: root.descripcion; edited(text) => { root.descripcion = text; } } Text { text: "Precio"; color: root.text-color; } LineEdit { text: root.precio; edited(text) => { root.precio = text; } } Text { text: "Unidad de medida"; color: root.text-color; } LineEdit { text: root.unidad; edited(text) => { root.unidad = text; } } Text { text: "Color"; color: root.text-color; } ComboBox { model: root.colors; current-index: root.color-index; changed current-index => { root.color-index = self.current-index; } } Text { text: "Tipo de insumo"; color: root.text-color; } ComboBox { model: root.tipos; current-index: root.tipo-index; changed current-index => { root.tipo-index = self.current-index; } } Text { text: "Formula segura"; color: root.text-color; } LineEdit { text: root.formula; edited(text) => { root.formula = text; } } Rectangle { vertical-stretch: 1; } HorizontalBox { spacing: 8px; Rectangle { width: 110px; height: 40px; background: #1677ff; Text { text: "Guardar"; color: #ffffff; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.save(root.selected-id, root.codigo, root.descripcion, root.precio, root.unidad, root.formula, root.color-index, root.tipo-index); } } } Rectangle { width: 110px; height: 40px; background: #dc3545; Text { text: "Eliminar"; color: #ffffff; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.delete(root.selected-id); } } } } } }
+        }
+    }
+}

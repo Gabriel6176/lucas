@@ -110,8 +110,8 @@ def nuevo_item(request, presupuesto_id):
                 print(f"  {field}: {errors}")
     else:
         # Preseleccionar revestimiento=6 para facilitar pruebas donde la fórmula
-        # del insumo depende de `REVESTIMIENTO == 6` (por ejemplo, vidrios)
-        form = ItemForm(initial={'revestimiento': 6})
+        # del insumo depende de `REVESTIMIENTO == 1` (por ejemplo, vidrios)
+        form = ItemForm(initial={'revestimiento': 1})
 
     # Obtener datos de Tipo, Color y Revestimiento
     tipos = Tipo.objects.all()

@@ -1,0 +1,229 @@
+GUÍA DE LIMPIEZA DE PERSISTENCIA Y EXCLUSIONES DE MICROSOFT DEFENDER
+====================================================================
+
+Fecha: 26/10/2026
+
+IMPORTANTE
+----------
+Se detectaron indicios fuertes de persistencia no deseada:
+
+- Tres tareas programadas sin autor visible.
+- Las tareas se ejecutan cada 12 horas.
+- Ejecutan instaladores MSI sin firma digital.
+- Se ejecutan con privilegios elevados.
+- Las exclusiones de Microsoft Defender reaparecen después de reiniciar.
+
+No borrar archivos personales. Si el equipo contiene información importante,
+hacer primero una copia de seguridad de documentos, fotos y proyectos.
+
+
+1. DESCONECTAR EL EQUIPO
+-------------------------
+1. Desconectar Wi-Fi o cable de red.
+2. No volver a reiniciar el equipo hasta terminar la limpieza inicial.
+3. Si se está usando una cuenta bancaria, correo importante o gestor de
+   contraseñas, cerrar esas sesiones y cambiar las contraseñas desde otro
+   dispositivo limpio.
+
+
+2. ABRIR POWERSHELL COMO ADMINISTRADOR
+--------------------------------------
+1. Abrir el menú Inicio.
+2. Buscar "PowerShell".
+3. Elegir "Ejecutar como administrador".
+4. Aceptar la ventana de Control de cuentas de usuario.
+
+Todos los comandos siguientes deben ejecutarse en esa ventana.
+
+
+3. COMPROBAR LAS EXCLUSIONES ACTUALES
+-------------------------------------
+Ejecutar:
+
+Get-MpPreference | Select-Object -ExpandProperty ExclusionPath
+
+Guardar una captura o copiar el resultado antes de modificarlo.
+Las rutas observadas anteriormente fueron:
+
+C:\ProgramData\EditRapid-4f418a08-1407-42d0-90dc-4074d01e2828
+C:\ProgramData\WebConstructorPro-59562751-eb6c-4e04-a97c-c9d710f2e4f6
+C:\Users\PC\AppData\Local\Programs\ivanovysaha224
+C:\WINDOWS\SysWOW64
+
+NOTA: SysWOW64 es una carpeta legítima de Windows. No hay que borrarla.
+
+
+4. DETENER Y ELIMINAR LAS TAREAS PERSISTENTES
+----------------------------------------------
+Ejecutar:
+
+$tasks = @(
+  'map-my-S-1-5-21-4090211268-2106324144-3516604466-1001',
+  'new-tab-S-1-5-21-4090211268-2106324144-3516604466-1001',
+  'ranger-vs-S-1-5-21-4090211268-2106324144-3516604466-1001'
+)
+
+foreach ($task in $tasks) {
+  Disable-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue
+  Unregister-ScheduledTask -TaskName $task -Confirm:$false -ErrorAction SilentlyContinue
+}
+
+Comprobar que ya no existan:
+
+Get-ScheduledTask | Where-Object {
+  $_.TaskName -like 'map-my-*' -or
+  $_.TaskName -like 'new-tab-*' -or
+  $_.TaskName -like 'ranger-vs-*'
+}
+
+El resultado debería estar vacío.
+
+
+5. ELIMINAR LOS INSTALADORES ASOCIADOS
+---------------------------------------
+Primero comprobar que existen:
+
+$files = @(
+  'C:\Users\PC\AppData\Local\Programs\cdb36efa36\2aecaa0da7.msi',
+  'C:\Users\PC\AppData\Local\Programs\64f989c9\f129c8a293.msi',
+  'C:\Users\PC\AppData\Local\Programs\f581b53e1c69c1\02e11b5177.msi'
+)
+
+Get-Item -LiteralPath $files -ErrorAction SilentlyContinue
+
+Si las tareas ya fueron eliminadas, borrar las carpetas asociadas:
+
+$folders = @(
+  'C:\Users\PC\AppData\Local\Programs\cdb36efa36',
+  'C:\Users\PC\AppData\Local\Programs\64f989c9',
+  'C:\Users\PC\AppData\Local\Programs\f581b53e1c69c1'
+)
+
+foreach ($folder in $folders) {
+  if (Test-Path -LiteralPath $folder) {
+    Remove-Item -LiteralPath $folder -Recurse -Force
+  }
+}
+
+
+6. QUITAR LAS EXCLUSIONES DE DEFENDER
+--------------------------------------
+Eliminar solamente las exclusiones sospechosas, no SysWOW64:
+
+$exclusions = @(
+  'C:\ProgramData\EditRapid-4f418a08-1407-42d0-90dc-4074d01e2828',
+  'C:\ProgramData\WebConstructorPro-59562751-eb6c-4e04-a97c-c9d710f2e4f6',
+  'C:\Users\PC\AppData\Local\Programs\ivanovysaha224'
+)
+
+foreach ($path in $exclusions) {
+  Remove-MpPreference -ExclusionPath $path -ErrorAction SilentlyContinue
+}
+
+Verificar:
+
+Get-MpPreference | Select-Object -ExpandProperty ExclusionPath
+
+Si alguna de esas tres rutas todavía aparece, repetir el comando específico:
+
+Remove-MpPreference -ExclusionPath 'RUTA_QUE_TODAVIA_APARECE'
+
+
+7. REVISAR LAS CARPETAS SOSPECHOSAS
+-----------------------------------
+Después de quitar las tareas y exclusiones, comprobar si siguen existiendo:
+
+Test-Path 'C:\ProgramData\EditRapid-4f418a08-1407-42d0-90dc-4074d01e2828'
+Test-Path 'C:\ProgramData\WebConstructorPro-59562751-eb6c-4e04-a97c-c9d710f2e4f6'
+Test-Path 'C:\Users\PC\AppData\Local\Programs\ivanovysaha224'
+
+No borrar automáticamente una carpeta si pertenece a un programa conocido.
+Si se confirma que son residuos del incidente, eliminarlas con:
+
+$folders2 = @(
+  'C:\ProgramData\EditRapid-4f418a08-1407-42d0-90dc-4074d01e2828',
+  'C:\ProgramData\WebConstructorPro-59562751-eb6c-4e04-a97c-c9d710f2e4f6',
+  'C:\Users\PC\AppData\Local\Programs\ivanovysaha224'
+)
+
+foreach ($folder in $folders2) {
+  if (Test-Path -LiteralPath $folder) {
+    Remove-Item -LiteralPath $folder -Recurse -Force
+  }
+}
+
+
+8. EJECUTAR MICROSOFT DEFENDER SIN CONEXIÓN
+-------------------------------------------
+Usar la interfaz de Windows:
+
+1. Abrir Seguridad de Windows.
+2. Entrar en Protección contra virus y amenazas.
+3. Elegir Opciones de examen.
+4. Seleccionar Examen de Microsoft Defender sin conexión.
+5. Iniciar el examen.
+
+El equipo se reiniciará y el examen puede tardar varios minutos.
+Guardar o anotar cualquier detección encontrada.
+
+
+9. EJECUTAR UN EXAMEN COMPLETO DESPUÉS DEL ANTERIOR
+----------------------------------------------------
+Desde Seguridad de Windows:
+
+1. Protección contra virus y amenazas.
+2. Opciones de examen.
+3. Examen completo.
+4. Iniciar examen.
+
+
+10. REVISAR PROGRAMAS Y NAVEGADORES
+-----------------------------------
+Desinstalar desde Aplicaciones instaladas cualquier programa que no se
+reconozca, especialmente si apareció alrededor del 14-18/09/2026.
+
+Revisar y eliminar extensiones desconocidas en Edge, Chrome y Opera.
+Revisar también la página de inicio, el buscador predeterminado y las
+notificaciones permitidas.
+
+
+11. COMPROBACIÓN FINAL
+----------------------
+Después de la limpieza y de reiniciar, volver a ejecutar:
+
+Get-MpPreference | Select-Object -ExpandProperty ExclusionPath
+
+Get-ScheduledTask | Where-Object {
+  $_.TaskName -like 'map-my-*' -or
+  $_.TaskName -like 'new-tab-*' -or
+  $_.TaskName -like 'ranger-vs-*'
+}
+
+También comprobar que las carpetas aleatorias ya no existan.
+Si las exclusiones o tareas vuelven a aparecer, hay otra persistencia activa
+y conviene repetir el análisis desde Modo seguro o usar un medio de rescate.
+
+
+12. MEDIDAS POSTERIORES
+-----------------------
+- Cambiar contraseñas importantes desde otro equipo limpio.
+- Activar autenticación de dos factores.
+- Revisar sesiones activas de correo, bancos y redes sociales.
+- Instalar actualizaciones de Windows y de los navegadores.
+- No descargar instaladores desde ventanas emergentes o sitios no oficiales.
+- No agregar exclusiones de Defender salvo que se conozca exactamente el
+  programa, la ruta y el motivo.
+
+
+RESUMEN DE LO DETECTADO
+-----------------------
+Las tres tareas persistentes ejecutaban:
+
+map-my...   -> cdb36efa36\2aecaa0da7.msi
+new-tab...  -> 64f989c9\f129c8a293.msi
+ranger-vs...-> f581b53e1c69c1\02e11b5177.msi
+
+Los tres MSI tenían 540672 bytes y no estaban firmados digitalmente.
+Esto no prueba por sí solo que sean malware, pero junto con las exclusiones
+y la persistencia constituye un indicador fuerte de software no deseado o
+malicioso.

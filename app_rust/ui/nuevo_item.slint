@@ -1,0 +1,73 @@
+import { VerticalBox, HorizontalBox, LineEdit, ComboBox, CheckBox } from "std-widgets.slint";
+
+export component NuevoItemWindow inherits Window {
+    title: "Nuevo Item";
+    preferred-width: 1000px;
+    preferred-height: 760px;
+    in property <bool> dark-mode: false;
+    property <color> text-color: dark-mode ? #f8fafc : #111827;
+    property <color> panel-color: dark-mode ? #172033 : #ffffff;
+    property <color> field-color: dark-mode ? #263449 : #e0f2fe;
+    property <color> border-color: dark-mode ? #64748b : #60a5fa;
+    background: dark-mode ? #0f172a : #f4f6f8;
+
+    in-out property <string> budget-number: "";
+    in-out property <string> client-name: "";
+    in-out property <string> item-id: "";
+    in-out property <string> item-name: "";
+    in-out property <string> quantity: "1";
+    in-out property <string> width-value: "0";
+    in-out property <string> height-value: "0";
+    in-out property <string> leaf-width: "0";
+    in-out property <string> lama-height: "0";
+    in-out property <string> waste: "0";
+    in-out property <[string]> types;
+    in-out property <[string]> colors;
+    in-out property <[string]> coverings;
+    in-out property <int> type-index: 0;
+    in-out property <int> color-index: 0;
+    in-out property <int> covering-index: 0;
+    in-out property <bool> mosquito: false;
+    callback close-requested();
+    callback save-requested(string,string,string,string,string,string,string,string,int,int,int,bool);
+
+    VerticalBox { padding: 32px; spacing: 14px;
+        Text { text: "Item"; color: root.text-color; font-size: 30px; font-weight: 700; horizontal-alignment: center; }
+        Text { text: "Presupuesto #" + budget-number + " - Cliente: " + client-name; color: #1d4ed8; horizontal-alignment: center; }
+        Rectangle { horizontal-stretch: 1; vertical-stretch: 1; background: root.panel-color;
+            VerticalBox { padding: 28px; spacing: 10px;
+                HorizontalBox { spacing: 24px;
+                    VerticalBox { horizontal-stretch: 1; spacing: 7px;
+                        Text { text: "Nombre del Item"; color: root.text-color; }
+                        Rectangle { height: 36px; background: root.field-color; border-width: 1px; border-color: root.border-color; border-radius: 3px; TextInput { horizontal-stretch: 1; vertical-stretch: 1; color: root.text-color; text: root.item-name; changed text => { root.item-name = self.text; } } }
+                        Text { text: "Cantidad"; color: root.text-color; }
+                        Rectangle { height: 36px; background: root.field-color; border-width: 1px; border-color: root.border-color; border-radius: 3px; TextInput { horizontal-stretch: 1; vertical-stretch: 1; color: root.text-color; text: root.quantity; changed text => { root.quantity = self.text; } } }
+                        Text { text: "Color"; color: root.text-color; }
+                        Rectangle { height: 36px; background: root.field-color; border-width: 1px; border-color: root.border-color; border-radius: 3px; Text { x: 12px; width: parent.width - 36px; text: root.colors[root.color-index]; color: root.text-color; vertical-alignment: center; } ComboBox { width: 100%; height: 100%; opacity: 0.01; model: root.colors; current-index: root.color-index; changed current-index => { root.color-index = self.current-index; } } }
+                        Text { text: "Tipo"; color: root.text-color; }
+                        Rectangle { height: 36px; background: root.field-color; border-width: 1px; border-color: root.border-color; border-radius: 3px; Text { x: 12px; width: parent.width - 36px; text: root.types[root.type-index]; color: root.text-color; vertical-alignment: center; } ComboBox { width: 100%; height: 100%; opacity: 0.01; model: root.types; current-index: root.type-index; changed current-index => { root.type-index = self.current-index; if (self.current-index < 8) { root.leaf-width = "0"; } } } }
+                        Text { text: "Revestimiento"; color: root.text-color; }
+                        Rectangle { height: 36px; background: root.field-color; border-width: 1px; border-color: root.border-color; border-radius: 3px; Text { x: 12px; width: parent.width - 36px; text: root.coverings[root.covering-index]; color: root.text-color; vertical-alignment: center; } ComboBox { width: 100%; height: 100%; opacity: 0.01; model: root.coverings; current-index: root.covering-index; changed current-index => { root.covering-index = self.current-index; } } }
+                    }
+                    VerticalBox { horizontal-stretch: 1; spacing: 7px;
+                        Text { text: "Ancho (cm)"; color: root.text-color; }
+                        Rectangle { height: 36px; background: root.field-color; border-width: 1px; border-color: root.border-color; border-radius: 3px; TextInput { horizontal-stretch: 1; vertical-stretch: 1; color: root.text-color; text: root.width-value; changed text => { root.width-value = self.text; } } }
+                        Text { text: "Alto (cm)"; color: root.text-color; }
+                        Rectangle { height: 36px; background: root.field-color; border-width: 1px; border-color: root.border-color; border-radius: 3px; TextInput { horizontal-stretch: 1; vertical-stretch: 1; color: root.text-color; text: root.height-value; changed text => { root.height-value = self.text; } } }
+                        Text { text: "Ancho Hoja (cm)"; color: root.text-color; visible: root.type-index == 8 || root.type-index == 9 || root.type-index == 10 || root.type-index == 11; }
+                        Rectangle { height: 36px; background: root.field-color; border-width: 1px; border-color: root.border-color; border-radius: 3px; visible: root.type-index == 8 || root.type-index == 9 || root.type-index == 10 || root.type-index == 11; TextInput { horizontal-stretch: 1; vertical-stretch: 1; color: root.text-color; text: root.leaf-width; changed text => { root.leaf-width = self.text; } } }
+                        Text { text: "Alto Lama (cm)"; color: root.text-color; visible: root.coverings[root.covering-index] == "Lama" || root.coverings[root.covering-index] == "Lama+Vidrio"; }
+                        Rectangle { height: 36px; background: root.field-color; border-width: 1px; border-color: root.border-color; border-radius: 3px; visible: root.coverings[root.covering-index] == "Lama" || root.coverings[root.covering-index] == "Lama+Vidrio"; TextInput { horizontal-stretch: 1; vertical-stretch: 1; color: root.text-color; text: root.lama-height; changed text => { root.lama-height = self.text; } } }
+                        Text { text: "Desperdicio (%)"; color: root.text-color; }
+                        Rectangle { height: 36px; background: root.field-color; border-width: 1px; border-color: root.border-color; border-radius: 3px; TextInput { horizontal-stretch: 1; vertical-stretch: 1; color: root.text-color; text: root.waste; changed text => { root.waste = self.text; } } }
+                    }
+                }
+                Rectangle { vertical-stretch: 1; }
+                HorizontalBox { spacing: 12px;
+                    Rectangle { width: 160px; height: 42px; background: #e5e7eb; Text { text: "Volver"; color: #111827; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.close-requested(); } } }
+                    Rectangle { horizontal-stretch: 1; height: 42px; background: #1677ff; Text { text: "Guardar Item"; color: #ffffff; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.save-requested(root.item-id, root.item-name, root.quantity, root.width-value, root.height-value, root.leaf-width, root.lama-height, root.waste, root.type-index, root.color-index, root.covering-index, root.mosquito); } } }
+                }
+            }
+        }
+    }
+}

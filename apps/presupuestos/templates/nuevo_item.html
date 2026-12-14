@@ -65,7 +65,7 @@
                             <select id="revestimiento" name="revestimiento" class="form-control" required onchange="toggleAltoLama()">
                                 <option value="" disabled>Elija Revestimiento</option>
                                 {% for revestimiento in revestimientos %}
-                                    <option value="{{ revestimiento.id }}" {% if revestimiento.id == form.revestimiento.value %}selected{% endif %}>
+                                    <option value="{{ revestimiento.id }}" {% if revestimiento.id|stringformat:'s' == form.revestimiento.value|stringformat:'s' %}selected{% endif %}>
                                         {{ revestimiento.nombre }}
                                     </option>
                                 {% endfor %}

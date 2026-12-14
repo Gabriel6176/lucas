@@ -1,0 +1,63 @@
+html {
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+    scrollbar-color: #6c757d #f1f3f5;
+}
+
+html::-webkit-scrollbar {
+    width: 12px;
+}
+
+html::-webkit-scrollbar-track {
+    background: #f1f3f5;
+    border-left: 1px solid #dee2e6;
+}
+
+html::-webkit-scrollbar-thumb {
+    background-color: #6c757d;
+    border: 2px solid #f1f3f5;
+    border-radius: 999px;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+    background-color: #495057;
+}
+
+.dashboard-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    scrollbar-width: auto;
+    scrollbar-color: #6c757d #f1f3f5;
+}
+
+.dashboard-table-wrapper::-webkit-scrollbar {
+    height: 12px;
+}
+
+.dashboard-table-wrapper::-webkit-scrollbar-track {
+    background: #f1f3f5;
+    border-top: 1px solid #dee2e6;
+}
+
+.dashboard-table-wrapper::-webkit-scrollbar-thumb {
+    background-color: #6c757d;
+    border: 2px solid #f1f3f5;
+    border-radius: 999px;
+}
+
+.dashboard-table-wrapper::-webkit-scrollbar-thumb:hover {
+    background-color: #495057;
+}
+
+.dashboard-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.dashboard-actions .btn {
+    border-radius: 0.5rem;
+    white-space: nowrap;
+}

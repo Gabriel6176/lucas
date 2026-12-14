@@ -1,0 +1,22 @@
+{
+  "detail-view": true,
+  "new-budget-view": false,
+  "item-form-view": false,
+  "dark-mode": false,
+  "selected-number": "104",
+  "selected-client": "Roberto A.",
+  "total-m2": "25.16",
+  "price-m2": "$912,530.17",
+  "subtotal": "$11,865,975.66",
+  "mano-obra": "$2,452,512.32",
+  "venta": "$1,839,384.24",
+  "utilidad": "$5,211,588.67",
+  "flete": "$1,587,243.13",
+  "total": "$22,956,704.02",
+  "summary-lines": ["Perfiles: $6,131,280.79", "Vidrios: $3,929,760.00", "Tornillos: $556,600.00", "Pegamento: $314,600.00", "Herrajes: $933,734.87"],
+  "items": [
+    {"id":"597","summary":"","kind":"Rebatible/Practicable","name":"Rebatible","quantity":"3","width":"57.00","height":"76.00","mosquito":"No","color":"Simil Madera","covering":"Vidrio DVH 4+9+4","waste":"20.00","cost":"$1,298,395.45"},
+    {"id":"598","summary":"","kind":"Patagonica - Oscilobatiente","name":"Patagonica OB","quantity":"1","width":"117.00","height":"195.00","mosquito":"No","color":"Simil Madera","covering":"Vidrio DVH 4+9+5","waste":"20.00","cost":"$1,227,179.01"},
+    {"id":"599","summary":"","kind":"Paño Fijo","name":"Paño Fijo","quantity":"2","width":"117.00","height":"195.00","mosquito":"No","color":"Simil Madera","covering":"Vidrio DVH 4+9+5","waste":"20.00","cost":"$1,445,575.42"}
+  ]
+}

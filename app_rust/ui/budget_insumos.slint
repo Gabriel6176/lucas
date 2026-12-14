@@ -1,0 +1,57 @@
+import { VerticalBox, HorizontalBox, ListView } from "std-widgets.slint";
+
+export struct BudgetInsumoRow { codigo: string, descripcion: string, cantidad: string, cantidad-desperdicio: string, precio: string, total: string, tipo: string }
+export struct BudgetInsumoSummary { tipo: string, total: string }
+
+export component BudgetInsumosWindow inherits Window {
+    title: "Detalle Insumos Presupuesto";
+    preferred-width: 1500px;
+    preferred-height: 900px;
+    in-out property <string> budget-number: "";
+    in-out property <[BudgetInsumoRow]> insumos;
+    in-out property <[BudgetInsumoSummary]> resumen;
+    in-out property <string> total-general: "$0,00";
+    property <color> text-color: #111827;
+    property <color> background-color: #f4f6f8;
+    property <color> panel-color: #ffffff;
+    property <color> header-color: #e5e7eb;
+    property <color> row-color: #f8fafc;
+    callback close-requested();
+    background: root.background-color;
+
+    VerticalBox { padding: 24px; spacing: 14px;
+        HorizontalBox { height: 54px;
+            Rectangle { width: 140px; height: 42px; background: root.header-color; Text { text: "Volver"; color: root.text-color; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.close-requested(); } } }
+            Text { text: "Detalle de Insumos - Presupuesto " + budget-number; color: root.text-color; font-size: 28px; font-weight: 700; horizontal-stretch: 1; vertical-alignment: center; }
+        }
+        Rectangle { height: 180px; width: 620px; background: root.panel-color;
+            VerticalBox { padding: 12px; spacing: 6px;
+                Text { text: "Resumen por Tipo de Insumo"; color: root.text-color; font-size: 20px; font-weight: 700; }
+                Rectangle { height: 34px; background: root.header-color; HorizontalBox { padding: 6px; Text { text: "Tipo de Insumo"; color: root.text-color; horizontal-stretch: 1; font-weight: 700; } Text { text: "Valor Total"; color: root.text-color; width: 140px; horizontal-alignment: right; font-weight: 700; } } }
+                ListView { vertical-stretch: 1; for item in resumen: Rectangle { height: 28px; background: root.row-color; HorizontalBox { padding: 5px; Text { text: item.tipo; color: root.text-color; horizontal-stretch: 1; } Text { text: item.total; color: root.text-color; width: 140px; horizontal-alignment: right; } } } }
+                HorizontalBox { height: 30px; Text { text: "Total"; color: root.text-color; horizontal-stretch: 1; font-weight: 700; } Text { text: total-general; color: root.text-color; width: 140px; horizontal-alignment: right; font-weight: 700; } }
+            }
+        }
+        Rectangle { vertical-stretch: 1; background: root.panel-color; VerticalBox { padding: 12px; spacing: 6px;
+            Text { text: "Detalles de Insumos"; color: root.text-color; font-size: 20px; font-weight: 700; }
+            Rectangle { height: 42px; background: root.header-color; HorizontalBox { padding: 6px;
+                Text { text: "Tipo"; color: root.text-color; width: 150px; font-weight: 700; }
+                Text { text: "Código"; color: root.text-color; width: 130px; font-weight: 700; }
+                Text { text: "Descripción"; color: root.text-color; horizontal-stretch: 1; font-weight: 700; }
+                Text { text: "Cantidad"; color: root.text-color; width: 110px; horizontal-alignment: right; font-weight: 700; }
+                Text { text: "C/Desperdicio"; color: root.text-color; width: 130px; horizontal-alignment: right; font-weight: 700; }
+                Text { text: "Precio Unit."; color: root.text-color; width: 120px; horizontal-alignment: right; font-weight: 700; }
+                Text { text: "Total"; color: root.text-color; width: 130px; horizontal-alignment: right; font-weight: 700; }
+            } }
+            ListView { vertical-stretch: 1; for item in insumos: Rectangle { height: 42px; background: root.row-color; HorizontalBox { padding: 6px;
+                Text { text: item.tipo; color: root.text-color; width: 150px; }
+                Text { text: item.codigo; color: root.text-color; width: 130px; }
+                Text { text: item.descripcion; color: root.text-color; horizontal-stretch: 1; }
+                Text { text: item.cantidad; color: root.text-color; width: 110px; horizontal-alignment: right; }
+                Text { text: item.cantidad-desperdicio; color: root.text-color; width: 130px; horizontal-alignment: right; }
+                Text { text: item.precio; color: root.text-color; width: 120px; horizontal-alignment: right; }
+                Text { text: item.total; color: root.text-color; width: 130px; horizontal-alignment: right; }
+            } } }
+        } }
+    }
+}

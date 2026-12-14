@@ -1,0 +1,161 @@
+import { CheckBox, ComboBox, LineEdit, ListView, VerticalBox, HorizontalBox } from "std-widgets.slint";
+import { DetallePreview } from "detalle_preview.slint";
+
+export struct BudgetRow { number: string, client: string, place: string, date: string, time: string, total: string }
+export struct ItemRow { id: string, summary: string, kind: string, name: string, quantity: string, width: string, height: string, mosquito: string, color: string, covering: string, waste: string, cost: string }
+
+export component AppWindow inherits Window {
+    title: detail-view ? "Detalle de Presupuesto" : "Presupuestos de Aberturas";
+    preferred-width: 800px; preferred-height: 600px; min-width: 800px; min-height: 600px;
+    in-out property <string> status-text: ""; in-out property <string> totals-text: "";
+    in-out property <[BudgetRow]> budgets; in-out property <[ItemRow]> items;
+    in-out property <[string]> types; in-out property <[string]> colors; in-out property <[string]> coverings; in-out property <[string]> places; in-out property <[string]> summary-lines;
+    in-out property <string> total-m2: "0.00"; in-out property <string> price-m2: "$0.00"; in-out property <string> subtotal: "$0.00"; in-out property <string> mano-obra: "$0.00"; in-out property <string> mano-obra-percent: "0%"; in-out property <string> venta: "$0.00"; in-out property <string> venta-percent: "0%"; in-out property <string> utilidad: "$0.00"; in-out property <string> utilidad-percent: "0%"; in-out property <string> flete: "$0.00"; in-out property <string> flete-percent: "0%"; in-out property <string> total: "$0.00";
+    in-out property <bool> dark-mode: false; in-out property <bool> detail-view: false; in-out property <bool> new-budget-view: false; in-out property <bool> item-form-view: false;
+    in-out property <string> client-input: ""; in-out property <string> selected-number: ""; in-out property <string> selected-client: ""; in-out property <string> item-id: ""; in-out property <string> item-name: ""; in-out property <string> item-quantity: "1"; in-out property <string> item-width: "0"; in-out property <string> item-height: "0"; in-out property <string> item-leaf-width: "0"; in-out property <string> item-lama-height: "0"; in-out property <string> item-waste: "0"; in-out property <int> item-type-index: 0; in-out property <int> item-color-index: 0; in-out property <int> item-covering-index: 0; in-out property <int> place-index: 0; in-out property <bool> item-mosquito: false; in-out property <[string]> summary-labels; in-out property <[string]> summary-values;
+    callback refresh-requested(); callback toggle-theme(); callback open-insumos(); callback open-budget-insumos(string); callback exit-app(); callback create-budget(string,int); callback update-budget(string,string); callback delete-budget(string); callback select-budget(string,string); callback save-item(string,string,string,string,string,string,string,string,int,int,int,bool); callback delete-item(string); callback select-item(string); callback show-item-insumos(string); callback back-dashboard(); callback new-budget(); callback new-item(); callback back-detail();
+
+    property <color> theme-bg: dark-mode ? #111827 : #f4f6f8;
+    property <color> theme-text: dark-mode ? #f3f4f6 : #111827;
+    property <color> theme-panel: dark-mode ? #1f2937 : #ffffff;
+    property <color> theme-row: dark-mode ? #273449 : #f8fafc;
+    property <color> theme-header: dark-mode ? #374151 : #e5e7eb;
+    background: theme-bg;
+
+    Rectangle { width: 100%; height: 100%; background: transparent;
+    VerticalBox { visible: !detail-view && !new-budget-view; width: 100%; height: 100%; padding: 20px; spacing: 14px;
+        HorizontalBox { height: 52px; Text { text: "Dashboard"; color: root.theme-text; horizontal-stretch: 1; horizontal-alignment: center; font-size: 30px; font-weight: 700; vertical-alignment: center; } Rectangle { width: 150px; height: 42px; border-radius: 6px; background: #d1fae5; Text { text: "Insumos"; color: #065f46; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.open-insumos(); } } } Rectangle { width: 180px; height: 42px; border-radius: 6px; background: #dbeafe; Text { text: dark-mode ? "☀ Modo claro" : "☾ Modo oscuro"; color: #1e3a8a; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.toggle-theme(); } } } }
+        HorizontalBox { height: 48px; Text { text: "Presupuestos"; color: root.theme-text; horizontal-stretch: 1; font-size: 22px; font-weight: 600; vertical-alignment: center; } Rectangle { width: 230px; height: 42px; border-radius: 6px; background: #1677ff; Text { text: "+ Crear Nuevo Presupuesto"; color: #ffffff; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.new-budget(); } } } }
+        HorizontalBox { height: 42px; alignment: end; Rectangle { width: 100px; height: 38px; border-radius: 6px; background: #fee2e2; Text { text: "Salir"; color: #991b1b; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.exit-app(); } } } }
+        Rectangle { vertical-stretch: 1; min-height: 600px; background: root.theme-panel; border-radius: 8px; VerticalBox { padding: 12px; spacing: 8px;
+            Text { text: "Todos los presupuestos"; color: root.theme-text; font-size: 18px; font-weight: 600; }
+            Rectangle { height: 40px; background: root.theme-header; HorizontalBox { padding: 8px; Text { text: "Presupuesto"; width: 140px; color: root.theme-text; font-weight: 700; } Text { text: "Cliente"; horizontal-stretch: 1; color: root.theme-text; font-weight: 700; } Text { text: "Lugar"; width: 160px; color: root.theme-text; font-weight: 700; } Text { text: "Fecha"; width: 110px; color: root.theme-text; font-weight: 700; } Text { text: "Total"; width: 140px; color: root.theme-text; font-weight: 700; } Text { text: "Acciones"; width: 180px; color: root.theme-text; font-weight: 700; } } }
+            ListView { vertical-stretch: 1; for budget in budgets: Rectangle { height: 44px; background: root.theme-row; HorizontalBox { padding: 0px; Text { text: budget.number; width: 140px; color: root.theme-text; height: 100%; vertical-alignment: center; } Text { text: budget.client; horizontal-stretch: 1; color: root.theme-text; height: 100%; vertical-alignment: center; } Text { text: budget.place; width: 160px; color: root.theme-text; height: 100%; vertical-alignment: center; } Text { text: budget.date; width: 110px; color: root.theme-text; height: 100%; vertical-alignment: center; } Text { text: budget.total; width: 140px; color: root.theme-text; horizontal-alignment: right; vertical-alignment: center; } Rectangle { width: 180px; height: 100%; HorizontalBox { height: 100%; alignment: start; spacing: 5px; Rectangle { width: 55px; height: 25px; border-radius: 6px; background: #0dcaf0; Text { text: "Ver"; color: #111827; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.select-budget(budget.number,budget.client); } } } Rectangle { width: 75px; height: 25px; border-radius: 6px; background: #dc3545; Text { text: "Eliminar"; color: #ffffff; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.delete-budget(budget.number); } } } } } } } }
+        } }
+    }
+
+    VerticalBox { visible: new-budget-view; width: 100%; height: 100%; padding: 24px; spacing: 18px;
+        Text { text: "Crear Nuevo Presupuesto"; color: root.theme-text; font-size: 30px; font-weight: 700; horizontal-alignment: center; }
+        Rectangle { width: 620px; vertical-stretch: 1; background: root.theme-panel;
+            VerticalBox { padding: 24px; spacing: 14px;
+                Text { text: "Nombre del Cliente"; color: root.theme-text; font-weight: 700; }
+                LineEdit { text: root.client-input; placeholder-text: "Ingrese el nombre del cliente"; edited(text) => { root.client-input = text; } }
+                Text { text: "Lugar de la Obra"; color: root.theme-text; font-weight: 700; }
+                ComboBox { model: root.places; current-index: root.place-index; changed current-index => { root.place-index = self.current-index; } }
+                Rectangle { vertical-stretch: 1; }
+                HorizontalBox { spacing: 10px;
+                    Rectangle { horizontal-stretch: 1; height: 42px; border-radius: 6px; background: root.theme-header; Text { text: "Volver"; color: root.theme-text; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.back-dashboard(); } } }
+                    Rectangle { horizontal-stretch: 1; height: 42px; border-radius: 6px; background: #1677ff; Text { text: "Guardar Presupuesto"; color: #ffffff; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.create-budget(root.client-input, root.place-index); } } }
+                }
+            }
+        }
+    }
+
+    if detail-view && !item-form-view: Rectangle { width: 100%; height: 100%; background: root.theme-bg;
+        VerticalBox { width: 100%; height: 100%; padding: 10px; spacing: 6px;
+            HorizontalBox { height: 40px;
+                Rectangle { width: 150px; height: 35px; border-radius: 6px; background: root.theme-header; Text { text: "← Volver"; color: root.theme-text; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.back-dashboard(); } } }
+                Text { text: "Presupuesto " + selected-number; color: root.theme-text; font-size: 30px; font-weight: 700; vertical-alignment: center; horizontal-stretch: 1; }
+            }
+            Rectangle { height: 58px; background: root.theme-panel;
+                HorizontalBox { padding: 7px;
+                    Text { text: "Cliente: " + selected-client; color: root.theme-text; horizontal-stretch: 1; vertical-alignment: center; }
+                    Rectangle { width: 180px; height: 25px; border-radius: 6px; background: #d4a017; Text { text: "Detalle de Insumos"; color: #111827; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.open-budget-insumos(selected-number); } } }
+                    Rectangle { width: 130px; height: 25px; border-radius: 6px; background: #1677ff; Text { text: "Nuevo Item"; color: #ffffff; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.new-item(); } } }
+                }
+            }
+            Rectangle { min-height: 250px; vertical-stretch: 1; background: root.theme-panel;
+                VerticalBox { padding: 8px; spacing: 8px;
+                    Text { text: "Detalle del Presupuesto"; color: root.theme-text; font-size: 18px; font-weight: 700; }
+                    Rectangle { height: 35px; background: root.theme-header;
+                        HorizontalBox { padding: 8px;
+                            Text { text: "#"; width: 55px; color: root.theme-text; }
+                            Text { text: "Tipo"; width: 180px; color: root.theme-text; }
+                            Text { text: "Nombre item"; width: 150px; color: root.theme-text; }
+                            Text { text: "Cantidad"; width: 80px; color: root.theme-text; }
+                            Text { text: "Ancho"; width: 75px; color: root.theme-text; }
+                            Text { text: "Alto"; width: 75px; color: root.theme-text; }
+                            Text { text: "Mosquitero"; width: 90px; color: root.theme-text; }
+                            Text { text: "Color"; width: 110px; color: root.theme-text; }
+                            Text { text: "Revestimiento"; horizontal-stretch: 1; color: root.theme-text; }
+                            Text { text: "Desperdicio %"; width: 95px; color: root.theme-text; }
+                            Text { text: "Costo"; width: 140px; color: root.theme-text; }
+                            Text { text: "Acciones"; width: 190px; color: root.theme-text; }
+                        }
+                    }
+                    ListView { vertical-stretch: 1;
+                        for item in items: Rectangle { height: 40px; background: root.theme-row;
+                            HorizontalBox { padding: 0px;
+                                Rectangle { width: 8px; height: 1px; }
+                                Text { text: item.id; width: 55px; color: root.theme-text; }
+                                Text { text: item.kind; width: 180px; color: root.theme-text; }
+                                Text { text: item.name; width: 150px; color: root.theme-text; }
+                                Text { text: item.quantity; width: 80px; color: root.theme-text; horizontal-alignment: right; }
+                                Text { text: item.width; width: 75px; color: root.theme-text; horizontal-alignment: right; }
+                                Text { text: item.height; width: 75px; color: root.theme-text; horizontal-alignment: right; }
+                                Text { text: item.mosquito; width: 90px; color: root.theme-text; }
+                                Text { text: item.color; width: 110px; color: root.theme-text; }
+                                Text { text: item.covering; horizontal-stretch: 1; color: root.theme-text; }
+                                Text { text: item.waste; width: 95px; color: root.theme-text; horizontal-alignment: right; }
+                                Text { text: item.cost; width: 140px; color: root.theme-text; horizontal-alignment: right; }
+                                Rectangle { width: 190px; HorizontalBox { alignment: start; spacing: 1px;
+                                    Rectangle { width: 50px; height: 25px; border-radius: 6px; background: #ffc107; Text { text: "Editar"; color: #111827; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.select-item(item.id); root.item-form-view = true; } } }
+                                    Rectangle { width: 58px; height: 25px; border-radius: 3px; background: #dc3545; Text { text: "Eliminar"; color: #ffffff; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.delete-item(item.id); } } }
+                                    Rectangle { width: 58px; height: 25px; border-radius: 6px; background: #0dcaf0; Text { text: "Insumos"; color: #111827; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.show-item-insumos(item.id); } } }
+                                } }
+                            }
+                        }
+                    }
+                }
+            }
+            HorizontalBox { height: 130px; spacing: 8px;
+                Rectangle { horizontal-stretch: 1; background: root.theme-panel; VerticalBox { padding: 1px; spacing: 0px; alignment: start;
+                    for label[index] in summary-labels: HorizontalBox { padding: 0px; vertical-stretch: 0;
+                        Text { text: label; color: root.theme-text; horizontal-stretch: 1; font-weight: label == "Total m²" || label == "Sub-Total" ? 700 : 400; }
+                        Text { text: summary-values[index]; color: root.theme-text; horizontal-alignment: right; font-weight: label == "Total m²" || label == "Sub-Total" ? 700 : 400; }
+                    }
+                } }
+                Rectangle { horizontal-stretch: 1; background: root.theme-panel; VerticalBox { padding: 1px; spacing: 0px; alignment: start;
+                    HorizontalBox { padding: 0px; vertical-stretch: 0; Text { text: "Precio m²:"; color: root.theme-text; horizontal-stretch: 1; font-weight: 700; } Text { text: price-m2; color: root.theme-text; horizontal-alignment: right; font-weight: 700; } }
+                    HorizontalBox { padding: 0px; vertical-stretch: 0; Text { text: "Mano de Obra (" + mano-obra-percent + "):"; color: root.theme-text; horizontal-stretch: 1; } Text { text: mano-obra; color: root.theme-text; horizontal-alignment: right; } }
+                    HorizontalBox { padding: 0px; vertical-stretch: 0; Text { text: "Venta (" + venta-percent + "):"; color: root.theme-text; horizontal-stretch: 1; } Text { text: venta; color: root.theme-text; horizontal-alignment: right; } }
+                    HorizontalBox { padding: 0px; vertical-stretch: 0; Text { text: "Utilidad (" + utilidad-percent + "):"; color: root.theme-text; horizontal-stretch: 1; } Text { text: utilidad; color: root.theme-text; horizontal-alignment: right; } }
+                    HorizontalBox { padding: 0px; vertical-stretch: 0; Text { text: "Flete (" + flete-percent + "):"; color: root.theme-text; horizontal-stretch: 1; } Text { text: flete; color: root.theme-text; horizontal-alignment: right; } }
+                    HorizontalBox { padding: 0px; vertical-stretch: 0; Text { text: "Total:"; color: root.theme-text; horizontal-stretch: 1; font-weight: 700; } Text { text: total; color: root.theme-text; horizontal-alignment: right; font-weight: 700; } }
+                } }
+            }
+        }
+    }
+
+    VerticalBox { visible: detail-view && item-form-view; width: 100%; height: 100%; padding: 24px; spacing: 12px;
+        Text { text: item-id == "" ? "Nuevo Ítem" : "Editar Ítem #" + item-id; color: root.theme-text; font-size: 30px; font-weight: 700; horizontal-alignment: center; }
+        Text { text: "Presupuesto " + selected-number + " · Cliente: " + selected-client; color: root.theme-text; horizontal-alignment: center; }
+        Rectangle { width: 900px; vertical-stretch: 1; background: root.theme-panel;
+            VerticalBox { padding: 24px; spacing: 10px;
+                HorizontalBox { spacing: 24px; horizontal-stretch: 1;
+                    VerticalBox { horizontal-stretch: 1; spacing: 8px;
+                        Text { text: "Nombre del ítem"; color: root.theme-text; } LineEdit { text: root.item-name; placeholder-text: "Nombre del ítem"; edited(text) => { root.item-name = text; } }
+                        Text { text: "Cantidad"; color: root.theme-text; } LineEdit { text: root.item-quantity; placeholder-text: "Cantidad"; edited(text) => { root.item-quantity = text; } }
+                        Text { text: "Color"; color: root.theme-text; } ComboBox { model: root.colors; current-index: root.item-color-index; changed current-index => { root.item-color-index = self.current-index; } }
+                        Text { text: "Tipo"; color: root.theme-text; } ComboBox { model: root.types; current-index: root.item-type-index; changed current-index => { root.item-type-index = self.current-index; } }
+                        CheckBox { text: "Incluir Mosquitero"; checked: root.item-mosquito; visible: root.item-type-index == 1 || root.item-type-index == 2 || root.item-type-index == 3 || root.item-type-index == 4 || root.item-type-index >= 8; toggled => { root.item-mosquito = self.checked; } }
+                        Text { text: "Revestimiento"; color: root.theme-text; } ComboBox { model: root.coverings; current-index: root.item-covering-index; changed current-index => { root.item-covering-index = self.current-index; } }
+                    }
+                    VerticalBox { horizontal-stretch: 1; spacing: 8px;
+                        Text { text: "Ancho (cm)"; color: root.theme-text; } LineEdit { text: root.item-width; placeholder-text: "Ancho (cm)"; edited(text) => { root.item-width = text; } }
+                        Text { text: "Alto (cm)"; color: root.theme-text; } LineEdit { text: root.item-height; placeholder-text: "Alto (cm)"; edited(text) => { root.item-height = text; } }
+                        Text { text: "Ancho Hoja (cm)"; color: root.theme-text; visible: root.item-type-index >= 8 && root.item-type-index <= 11; } LineEdit { text: root.item-leaf-width; placeholder-text: "Ancho Hoja (cm)"; visible: root.item-type-index >= 8 && root.item-type-index <= 11; edited(text) => { root.item-leaf-width = text; } }
+                        Text { text: "Alto Lama (cm)"; color: root.theme-text; visible: root.item-covering-index == 5 || root.item-covering-index == 7; } LineEdit { text: root.item-lama-height; placeholder-text: "Alto Lama (cm)"; visible: root.item-covering-index == 5 || root.item-covering-index == 7; edited(text) => { root.item-lama-height = text; } }
+                        Text { text: "Desperdicio (%)"; color: root.theme-text; } LineEdit { text: root.item-waste; placeholder-text: "Desperdicio (%)"; edited(text) => { root.item-waste = text; } }
+                    }
+                }
+                Rectangle { vertical-stretch: 1; }
+                HorizontalBox { alignment: end; spacing: 10px;
+                    Rectangle { width: 140px; height: 42px; border-radius: 6px; background: root.theme-header; Text { text: "Volver"; color: root.theme-text; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.back-detail(); } } }
+                    Rectangle { width: 170px; height: 42px; border-radius: 6px; background: #1677ff; Text { text: "Guardar Ítem"; color: #ffffff; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.save-item(root.item-id, root.item-name, root.item-quantity, root.item-width, root.item-height, root.item-leaf-width, root.item-lama-height, root.item-waste, root.item-type-index, root.item-color-index, root.item-covering-index, root.item-mosquito); } } }
+                }
+            }
+        }
+    }
+    }
+}
